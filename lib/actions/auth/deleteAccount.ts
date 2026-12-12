@@ -9,8 +9,16 @@ import { redirect } from 'next/navigation'
 import { stripeClient } from '@/utils/stripe/server'
 
 import { getUserInfo } from '@/lib/functions/profile/getUserInfo'
+import { isGuestUser } from '@/lib/functions/profile/isGuestUser'
 
 export const deleteAccountAction = async (): Promise<Message> => {
+    if (await isGuestUser()) {
+        return {
+            messageType: 'error',
+            message: MESSAGES.GUEST_USER_ACCESS_DENIED,
+        }
+    }
+
     const userInfo = await getUserInfo()
 
     if (userInfo) {

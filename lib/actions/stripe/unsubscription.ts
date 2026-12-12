@@ -5,6 +5,8 @@ import { createClientRole } from '@/utils/supabase/server'
 import type Stripe from 'stripe'
 import { getUserPlan } from '@/lib/functions/profile/getUserPlan'
 import type { Message } from '@/types/message'
+import { MESSAGES } from '@/lib/consts/messages'
+import { isGuestUser } from '@/lib/functions/profile/isGuestUser'
 
 // Stripeクライアントを作成
 const stripe = stripeClient()
@@ -15,6 +17,13 @@ const stripe = stripeClient()
  * @param userID
  */
 export const Unsubscription = async (): Promise<Message> => {
+    if (await isGuestUser()) {
+        return {
+            messageType: 'error',
+            message: MESSAGES.GUEST_USER_ACCESS_DENIED,
+        }
+    }
+
     const supabase = await createClientRole()
     let subscription: Stripe.Subscription | null = null
 

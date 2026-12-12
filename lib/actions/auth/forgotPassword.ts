@@ -14,6 +14,13 @@ export const forgotPasswordAction = async (
     const supabase = await createClient()
     const origin = (await headers()).get('origin')
 
+    if (email === process.env.GUEST_USER_EMAIL) {
+        return {
+            messageType: 'error',
+            message: MESSAGES.GUEST_USER_ACCESS_DENIED,
+        }
+    }
+
     if (!origin) {
         return {
             messageType: 'error',

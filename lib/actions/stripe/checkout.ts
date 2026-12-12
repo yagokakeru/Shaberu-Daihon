@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation'
 import { stripeClient } from '@/utils/stripe/server'
 import { createClient } from '@/utils/supabase/server'
 import { getUserPlan } from '@/lib/functions/profile/getUserPlan'
+import { isGuestUser } from '@/lib/functions/profile/isGuestUser'
+import { MESSAGES } from '@/lib/consts/messages'
 
 import type { Message } from '@/types/message'
 
@@ -11,6 +13,13 @@ import type { Message } from '@/types/message'
 const stripe = stripeClient()
 
 export const checkout = async (newPriceID: string): Promise<Message> => {
+    if (await isGuestUser()) {
+        return {
+            messageType: 'error',
+            message: MESSAGES.GUEST_USER_ACCESS_DENIED,
+        }
+    }
+
     const userPlan = await getUserPlan()
 
     if (!userPlan) {
