@@ -161,7 +161,7 @@ export default function PlanCard({
                         >
                             無料で始める
                         </Button>
-                    ) : !userPlan?.stripe_subscription_id ? (
+                    ) : !userPlan?.stripe_price_id ? (
                         <Button
                             className="mt-40-pc w-full max-md:mt-40-sp"
                             disabled
