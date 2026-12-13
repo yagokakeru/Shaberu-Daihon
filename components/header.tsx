@@ -16,7 +16,13 @@ import type { userPlan } from '@/types/userPlan'
 import { Message } from '@/types/message'
 import { cn } from '@/lib/utils'
 
-export default function Header({ userPlan }: { userPlan: userPlan | null }) {
+export default function Header({
+    userPlan,
+    isGuestUser,
+}: {
+    userPlan: userPlan | null
+    isGuestUser: boolean
+}) {
     const router = useRouter()
     const userProfile = useAtomValue(userProfileAtom)
     const userId = userProfile?.user_id
@@ -154,6 +160,7 @@ export default function Header({ userPlan }: { userPlan: userPlan | null }) {
                                 open={isProfileCardOpen}
                                 onClose={() => setIsProfileCardOpen(false)}
                                 setToastMessage={setToastMessage}
+                                isGuestUser={isGuestUser}
                             />
                         </div>
                     ) : (

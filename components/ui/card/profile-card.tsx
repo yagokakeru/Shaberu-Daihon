@@ -37,11 +37,20 @@ export interface ProfileCardProps
     onClose?: () => void
     userPlan: userPlan | null
     setToastMessage: (message: Message) => void
+    isGuestUser: boolean
 }
 
 const ProfileCard = React.forwardRef<HTMLDivElement, ProfileCardProps>(
     (
-        { className, open, onClose, userPlan, setToastMessage, ...props },
+        {
+            className,
+            open,
+            onClose,
+            userPlan,
+            setToastMessage,
+            isGuestUser,
+            ...props
+        },
         ref
     ) => {
         const userProfile = useAtomValue(userProfileAtom)
@@ -59,7 +68,9 @@ const ProfileCard = React.forwardRef<HTMLDivElement, ProfileCardProps>(
                     </div>
                     {userProfile?.name && (
                         <div className="text-body-notice-pc max-md:text-body-notice-sp">
-                            {userProfile?.email}
+                            {isGuestUser
+                                ? 'ゲストユーザーとしてログインしています。'
+                                : userProfile?.email}
                         </div>
                     )}
                 </div>

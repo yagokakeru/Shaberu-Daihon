@@ -12,9 +12,11 @@ import { Message } from '@/types/message'
 export const MypagePlan = ({
     userPlan,
     setToastMessage,
+    isGuestUser,
 }: {
     userPlan: userPlan | null
     setToastMessage: (message: Message) => void
+    isGuestUser: boolean
 }) => {
     const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
     const { refresh } = useRouter()
@@ -97,16 +99,22 @@ export const MypagePlan = ({
                         variant={'secondary'}
                         className="mt-8-pc max-md:mt-8-sp w-pcvw-[180] max-md:w-spvw-[180]"
                         onClick={handleReactivateSubscription}
+                        disabled={isGuestUser}
                     >
-                        解約を解除する
+                        {isGuestUser
+                            ? 'ゲストユーザーは解約解除不可'
+                            : '解約を解除する'}
                     </Button>
                 ) : (
                     <Button
                         variant={'secondary'}
                         className="mt-16-pc max-md:mt-16-sp w-pcvw-[180] max-md:w-spvw-[180]"
                         onClick={() => setConfirmDialogOpen(true)}
+                        disabled={isGuestUser}
                     >
-                        プランを解約する
+                        {isGuestUser
+                            ? 'ゲストユーザーは解約不可'
+                            : 'プランを解約する'}
                     </Button>
                 ))}
 

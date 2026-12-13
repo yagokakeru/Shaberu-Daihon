@@ -8,8 +8,10 @@ import type { Message } from '@/types/message'
 
 export const MypageAccount = ({
     setToastMessage,
+    isGuestUser,
 }: {
     setToastMessage: (message: Message) => void
+    isGuestUser: boolean
 }) => {
     const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
     const [isDeleting, setIsDeleting] = useState(false)
@@ -42,10 +44,14 @@ export const MypageAccount = ({
                 type="button"
                 variant={'secondary'}
                 className="mt-16-pc max-md:mt-16-sp"
-                aria-disabled={isDeleting}
+                disabled={isDeleting || isGuestUser}
                 onClick={() => setConfirmDialogOpen(true)}
             >
-                {isDeleting ? 'アカウント削除中...' : 'アカウント削除'}
+                {isDeleting
+                    ? 'アカウント削除中...'
+                    : isGuestUser
+                      ? 'ゲストユーザーは削除不可'
+                      : 'アカウント削除'}
             </Button>
             <ConfirmDialog
                 open={confirmDialogOpen}

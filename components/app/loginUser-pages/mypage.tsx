@@ -10,7 +10,13 @@ import { CircleUserRound, CreditCard, Settings, LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { signOutAction } from '@/lib/actions/auth/signOut'
 
-export function MypageComponent({ userPlan }: { userPlan: userPlan | null }) {
+export function MypageComponent({
+    userPlan,
+    isGuestUser,
+}: {
+    userPlan: userPlan | null
+    isGuestUser: boolean
+}) {
     type Tab = 'profile' | 'plan' | 'account'
     const [activeTab, setActiveTab] = useState<Tab>('profile')
     const [toastMessage, setToastMessage] = useState<Message | null>(null)
@@ -86,17 +92,20 @@ export function MypageComponent({ userPlan }: { userPlan: userPlan | null }) {
                             {activeTab === 'profile' && (
                                 <MypageProfile
                                     setToastMessage={setToastMessage}
+                                    isGuestUser={isGuestUser}
                                 />
                             )}
                             {activeTab === 'plan' && (
                                 <MypagePlan
                                     userPlan={userPlan}
                                     setToastMessage={setToastMessage}
+                                    isGuestUser={isGuestUser}
                                 />
                             )}
                             {activeTab === 'account' && (
                                 <MypageAccount
                                     setToastMessage={setToastMessage}
+                                    isGuestUser={isGuestUser}
                                 />
                             )}
                         </div>
