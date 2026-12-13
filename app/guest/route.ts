@@ -1,3 +1,7 @@
+/**
+ * ゲストユーザーのサインイン用APIルート
+ * 招待トークンを使用してゲストユーザーをサインインさせる処理を行う。
+ */
 import { createClient } from '@/utils/supabase/server'
 import { encodedRedirect } from '@/utils/utils'
 import { NextResponse } from 'next/server'

@@ -64,13 +64,14 @@ const ProfileCard = React.forwardRef<HTMLDivElement, ProfileCardProps>(
                 <div className="flex items-center flex-col gap-4-pc max-md:gap-4-sp">
                     <ProfilePhoto className="pointer-events-none" />
                     <div className="text-body-default-pc max-md:text-body-default-sp">
-                        {userProfile?.name || userProfile?.email}
+                        {userProfile?.name ||
+                            (isGuestUser
+                                ? 'ゲストユーザーとしてログインしています'
+                                : userProfile?.email)}
                     </div>
-                    {userProfile?.name && (
+                    {userProfile?.name && !isGuestUser && (
                         <div className="text-body-notice-pc max-md:text-body-notice-sp">
-                            {isGuestUser
-                                ? 'ゲストユーザーとしてログインしています。'
-                                : userProfile?.email}
+                            {userProfile?.email}
                         </div>
                     )}
                 </div>
