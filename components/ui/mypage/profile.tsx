@@ -11,10 +11,13 @@ import type { Message } from '@/types/message'
 import { uploadImage } from '@/lib/actions/auth/uploadImage'
 import { deleteImage } from '@/lib/actions/auth/deleteImage'
 
-export const MypageProfile = (props: {
+export const MypageProfile = ({
+    setToastMessage,
+    isGuestUser,
+}: {
     setToastMessage: (message: Message) => void
+    isGuestUser: boolean
 }) => {
-    const { setToastMessage } = props
     const userProfile = useAtomValue(userProfileAtom)
     const setUserProfile = useSetAtom(userProfileAtom)
     const { form, onSubmit } = useProfileFrom()
@@ -129,7 +132,9 @@ export const MypageProfile = (props: {
                     <div className="mt-24-pc max-md:mt-24-sp">
                         <Label>メールアドレス</Label>
                         <div className="text-body-default-pc max-md:text-body-default-sp mt-8-pc max-md:mt-8-sp">
-                            {userProfile?.email}
+                            {isGuestUser
+                                ? 'ゲストユーザーとしてログインしています。'
+                                : userProfile?.email}
                         </div>
                     </div>
                 </div>

@@ -4,7 +4,8 @@ import Stripe from 'stripe'
 import { stripeClient } from '@/utils/stripe/server'
 import { createClientRole } from '@/utils/supabase/server'
 import { getUserPlan } from '@/lib/functions/profile/getUserPlan'
-import type { userProfile } from '@/types/userProfile'
+import { isGuestUser } from '@/lib/functions/profile/isGuestUser'
+import { MESSAGES } from '@/lib/consts/messages'
 import type { Message } from '@/types/message'
 
 // Stripeクライアントを作成
@@ -83,6 +84,13 @@ export const Subscription = async (
  * @param subscriptionID
  */
 export const ReactivateSubscription = async (): Promise<Message> => {
+    if (await isGuestUser()) {
+        return {
+            messageType: 'error',
+            message: MESSAGES.GUEST_USER_ACCESS_DENIED,
+        }
+    }
+
     const supabase = await createClientRole()
 
     const currentPlan = await getUserPlan()
@@ -153,6 +161,13 @@ export const ReactivateSubscription = async (): Promise<Message> => {
 export const UpgradeSubscription = async (
     price_id: string
 ): Promise<Message> => {
+    if (await isGuestUser()) {
+        return {
+            messageType: 'error',
+            message: MESSAGES.GUEST_USER_ACCESS_DENIED,
+        }
+    }
+
     let updatedSubscription: Stripe.Subscription
 
     const supabase = await createClientRole()

@@ -10,10 +10,12 @@ export function PlanComponent({
     planInfo,
     userInfo,
     userPlan,
+    isGuestUser,
 }: {
     planInfo: Result<planInfo[]>
     userInfo: userProfile | null
     userPlan: userPlan | null
+    isGuestUser: boolean
 }) {
     return (
         <>
@@ -33,6 +35,7 @@ export function PlanComponent({
                                             planInfo={item}
                                             userInfo={userInfo}
                                             userPlan={userPlan}
+                                            isGuestUser={isGuestUser}
                                             className="w-pcvw-[300] max-md:w-spvw-[330]"
                                         />
                                     )

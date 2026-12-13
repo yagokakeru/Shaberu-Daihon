@@ -42,12 +42,14 @@ export interface PlanCardProps
     planInfo: planInfo
     userInfo?: userProfile | null
     userPlan?: userPlan | null
+    isGuestUser?: boolean
 }
 export default function PlanCard({
     planInfo,
     userInfo = null,
     userPlan = null,
     className,
+    isGuestUser = false,
 }: PlanCardProps) {
     const setPriceId = useSetAtom(priceIdAtom)
     const [toastMessage, setToastMessage] = useState<Message | null>(null)
@@ -159,7 +161,7 @@ export default function PlanCard({
                         >
                             無料で始める
                         </Button>
-                    ) : !userPlan?.stripe_subscription_id ? (
+                    ) : !userPlan?.stripe_price_id ? (
                         <Button
                             className="mt-40-pc w-full max-md:mt-40-sp"
                             disabled
@@ -177,9 +179,11 @@ export default function PlanCard({
                         <Button
                             className="mt-40-pc w-full max-md:mt-40-sp"
                             onClick={() => setConfirmDialogOpen(true)}
-                            disabled={loading}
+                            disabled={loading || isGuestUser}
                         >
-                            ダウングレード
+                            {isGuestUser
+                                ? 'ゲストユーザーは操作不可'
+                                : 'ダウングレード'}
                         </Button>
                     )
                 ) : userInfo && userPlan ? ( // サブスクアップグレード
@@ -189,7 +193,7 @@ export default function PlanCard({
                             <Button
                                 className="mt-40-pc w-full max-md:mt-40-sp"
                                 onClick={handleReactivate}
-                                disabled={loading}
+                                disabled={loading || isGuestUser}
                             >
                                 {loading ? '解除しています…' : '解約を解除する'}
                             </Button>
@@ -210,11 +214,13 @@ export default function PlanCard({
                                     return setChangeDialogOpen(true)
                                 setPaidDialogOpen(true)
                             }}
-                            disabled={loading}
+                            disabled={loading || isGuestUser}
                         >
                             {loading
                                 ? '処理しています…'
-                                : 'このプランに変更する'}
+                                : isGuestUser
+                                  ? 'ゲストユーザーは操作不可'
+                                  : 'このプランに変更する'}
                         </Button>
                     )
                 ) : (
@@ -224,7 +230,7 @@ export default function PlanCard({
                             setRegularDialogOpen(true)
                         }}
                     >
-                        {loading ? '今すぐ始める' : '今すぐ始める'}
+                        今すぐ始める
                     </Button>
                 )}
 

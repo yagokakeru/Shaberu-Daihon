@@ -40,14 +40,20 @@ const mockUserProfile: userProfile = {
     avatar_url: '',
 }
 
-const renderMypageProfile = (profileOverride: Partial<userProfile> = {}) => {
+const renderMypageProfile = (
+    profileOverride: Partial<userProfile> = {},
+    isGuestUser = false
+) => {
     const setToastMessage = vi.fn()
     const store = createStore()
     store.set(userProfileAtom, { ...mockUserProfile, ...profileOverride })
 
     render(
         <Provider store={store}>
-            <MypageProfile setToastMessage={setToastMessage} />
+            <MypageProfile
+                setToastMessage={setToastMessage}
+                isGuestUser={isGuestUser}
+            />
         </Provider>
     )
 
@@ -55,6 +61,21 @@ const renderMypageProfile = (profileOverride: Partial<userProfile> = {}) => {
 }
 
 describe('MypageProfile', () => {
+    it('通常ユーザーにはメールアドレスが表示される', () => {
+        renderMypageProfile()
+
+        expect(screen.getByText('user@example.com')).toBeInTheDocument()
+    })
+
+    it('ゲストユーザーにはメールアドレスが表示されず、ゲストである旨が表示される', () => {
+        renderMypageProfile({}, true)
+
+        expect(screen.queryByText('user@example.com')).not.toBeInTheDocument()
+        expect(
+            screen.getByText('ゲストユーザーとしてログインしています。')
+        ).toBeInTheDocument()
+    })
+
     it('256文字を超える名前で送信するとエラーメッセージが表示され、updateProfileは呼ばれない', async () => {
         const user = userEvent.setup()
         renderMypageProfile()

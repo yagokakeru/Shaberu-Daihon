@@ -78,4 +78,12 @@ export const MESSAGES = {
     PASSWORD_UPDATE_SUCCEEDED: 'パスワードの更新に成功しました。',
     DELETE_ACCOUNT_FAILED:
         'ユーザー削除に失敗しました。しばらくしてからもう一度お試しください。',
+
+    // ゲストユーザー
+    GUEST_USER_SIGN_IN_WITHOUT_TOKEN:
+        'ゲストユーザーとしてサインインすることはできません。',
+    GUEST_USER_SIGN_IN_DENIED:
+        'ゲストログインに失敗しました。時間をおいて再度お試しください。',
+    GUEST_USER_ACCESS_DENIED:
+        'ゲストユーザーはこの操作を行うことができません。',
 } as const
