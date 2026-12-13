@@ -111,6 +111,10 @@ SUPABASE_SERVICE_ROLE_KEY=                        # supabase start の service_r
 
 STRIPE_SECRET_KEY=                                # sk_test_...
 STRIPE_WEBHOOK_SECRET=                            # 手順5で表示される whsec_...
+
+GUEST_USER_EMAIL=
+GUEST_USER_PASSWORD=
+GUEST_INVITE_TOKENS=
 ```
 
 > [!WARNING]

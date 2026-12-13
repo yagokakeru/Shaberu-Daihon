@@ -50,3 +50,6 @@ node_modules/
 
 # Sentry Config File
 .env.sentry-build-plugin
+
+# Supabase Studio の SQL スニペット（個人用。メールアドレスなどを含むことがある）
+snippets
