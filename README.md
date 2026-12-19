@@ -72,9 +72,9 @@
 #### 1. リポジトリをクローンして依存関係をインストール
 
 ```bash
-git clone https://github.com/yagokakeru/subscription-domo-app.git
-cd subscription-domo-app
-pnpm install
+git clone https://github.com/yagokakeru/Shaberu-Daihon.git
+cd Shaberu-Daihon
+pnpm i
 ```
 
 #### 2. ローカルの Supabase を起動
@@ -112,10 +112,14 @@ SUPABASE_SERVICE_ROLE_KEY=                        # supabase start の service_r
 STRIPE_SECRET_KEY=                                # sk_test_...
 STRIPE_WEBHOOK_SECRET=                            # 手順5で表示される whsec_...
 
-GUEST_USER_EMAIL=
-GUEST_USER_PASSWORD=
-GUEST_INVITE_TOKENS=
+GUEST_USER_EMAIL=                                 # ゲストユーザーのメールアドレス
+GUEST_USER_PASSWORD=                              # ゲストユーザーのパスワード
+GUEST_INVITE_TOKENS=                              # ゲストユーザーの招待トークン（カンマ区切りで複数設定可）
+
+CRON_SECRET=                                      # Cron のリクエスト認証用（ランダムな文字列を1つ）
 ```
+
+ゲストユーザー関連の値の作り方は [ゲストユーザー](#ゲストユーザー) を参照してください。`CRON_SECRET` も同じコマンドで生成できます。
 
 > [!WARNING]
 > `SUPABASE_SERVICE_ROLE_KEY`・`STRIPE_SECRET_KEY`・`STRIPE_WEBHOOK_SECRET` には `NEXT_PUBLIC_` を付けないでください。付けるとブラウザに公開されます。
@@ -124,7 +128,7 @@ GUEST_INVITE_TOKENS=
 
 ```bash
 stripe login
-stripe listen --forward-to localhost:3000/api/stripe/webhook
+stripe listen --all-snapshot --forward-to localhost:3000/api/stripe/webhook
 ```
 
 表示された signing secret（`whsec_...`）を `.env.local` の `STRIPE_WEBHOOK_SECRET` に設定します。決済まわりを動かしている間は、このコマンドを起動したままにしてください。
@@ -243,7 +247,7 @@ sequenceDiagram
 
 #### 処理している Webhook イベント
 
-`checkout.session.completed` / `customer.subscription.created` / `customer.subscription.updated` / `customer.subscription.deleted` / `invoice.payment_succeeded` / `invoice.payment_failed`
+`customer.subscription.created` / `customer.subscription.updated` / `customer.subscription.deleted`
 
 #### 支払いに失敗したとき
 
@@ -254,6 +258,36 @@ sequenceDiagram
 - **作成上限**は、Supabase の RLS（`script` テーブルの INSERT ポリシー）で制御しています。上限を超えた作成はエラー（`42501`）になり、アプリは「上限に達しています」と表示します。
 - **ダウングレード後に上限を超えた台本**は削除せず、**作成日が新しい順に上限数までを利用可能**とし、残りをロックします。ロック中の台本は一覧に表示され、削除だけできます（編集・プロンプター表示・タイトル変更は不可）。
 - ロックは表示・操作のたびに計算しており、DB には保存していません。再アップグレードすると自動で解除されます。
+
+### ゲストユーザー
+
+アカウントを作らずに、招待リンクからアプリを試せる共有アカウントです。
+
+#### 仕組み
+
+- `/guest?token=<トークン>` にアクセスすると、`GUEST_USER_EMAIL` / `GUEST_USER_PASSWORD` のアカウントでログインし、`/protected` に移動します。トークンが `GUEST_INVITE_TOKENS` に含まれていなければ `/sign-in` に戻ります。
+- 台本の作成・編集やプロフィール（名前・アバター）の編集はできますが、**パスワード再設定・アカウント削除・プランの購入／変更／解約はできません**。
+- 毎日 0:00（日本時間）に Vercel Cron（`/api/cron/reset-guest`）が実行され、台本・お気に入り・プロフィールを初期状態（サンプル台本・スタンダードプラン）に戻します（`vercel.json` の `0 15 * * *` は UTC）。
+
+#### 招待トークンの発行
+
+URL に入れても安全な文字だけのランダムな文字列を作り、`GUEST_INVITE_TOKENS` にカンマ区切りで登録します。渡す相手ごとに分けておくと、個別に無効化できます（一覧から外すだけ。ただし、ログイン中のセッションは切れません）。
+
+```bash
+openssl rand -base64 24 | tr '+/' '-_' | tr -d '='
+```
+
+#### ローカルでの準備
+
+1. アプリのサインアップ画面から、`GUEST_USER_EMAIL` と `GUEST_USER_PASSWORD` でアカウントを作成する
+2. ローカルでは Cron が動かないため、手動でリセット処理を実行し、スタンダードプランとサンプル台本の状態にする（`pnpm dev` 起動中に実行。`.env.local` に `CRON_SECRET` が必要）
+
+```bash
+curl -H "Authorization: Bearer <CRON_SECRET の値>" http://localhost:3000/api/cron/reset-guest
+```
+
+> [!NOTE]
+> リセット処理は `plan` テーブルの `name = 'スタンダード'` の行を使います。プラン名を変えると失敗します。
 
 ### セキュリティのルール
 
@@ -294,6 +328,9 @@ Environment Variables に、[環境変数](#4-環境変数を設定)を本番の
 - `NEXT_PUBLIC_APP_URL`：本番のドメイン
 - Supabase：本番プロジェクトの URL・anon key・service_role key
 - Stripe：本番モードのシークレットキー（`sk_live_...`）と、本番の Webhook の signing secret
+- ゲストユーザー：`GUEST_USER_EMAIL`・`GUEST_USER_PASSWORD`・`GUEST_INVITE_TOKENS`・`CRON_SECRET`（環境変数を変えたら再デプロイが必要）
+
+デプロイ後、本番のアプリで[ゲストユーザー](#ゲストユーザー)をサインアップし、初回は curl（URL は `https://<本番ドメイン>/api/cron/reset-guest`）でリセットを実行します。以降は Cron が毎日実行します。
 
 ---
 
@@ -302,6 +339,8 @@ Environment Variables に、[環境変数](#4-環境変数を設定)を本番の
 ```
 app/                    # Next.js App Router（ページ・API Route・Server Actions の一部）
   api/stripe/webhook/   # Stripe Webhook のエンドポイント
+  api/cron/reset-guest/ # ゲストユーザーの初期化（Vercel Cron から毎日実行）
+  guest/                # 招待リンクでのゲストログイン
 components/             # UI コンポーネント
 lib/
   actions/              # Server Actions（台本・認証・Stripe）
@@ -316,6 +355,7 @@ supabase/
 tests/                  # E2E テスト（Playwright）
 docs/                   # 手動テストのチェックリスト、開発メモ（dev-notes.md）
 proxy.ts                # 認証状態によるリダイレクト（Supabase のセッション更新）
+vercel.json             # Vercel Cron の設定
 eslint.config.mjs       # ESLint 設定
 prettier.config.mjs     # Prettier 設定
 ```
