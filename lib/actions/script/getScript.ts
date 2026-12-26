@@ -3,6 +3,7 @@
 import { createClient } from '@/utils/supabase/server'
 import { getActiveScriptIds } from '@/lib/actions/script/getActiveScriptIds'
 import { isScriptLocked } from '@/lib/functions/script/isScriptLocked'
+import { MESSAGES } from '@/lib/consts/messages'
 import type { script } from '@/types/script'
 
 /**
@@ -15,7 +16,12 @@ export const getAllScript = async (): Promise<script> => {
     const {
         data: { user },
     } = await supabase.auth.getUser()
-    const userID = user?.id
+
+    if (!user) {
+        console.error('Unauthorized')
+        return { success: false, error: MESSAGES.UNAUTHORIZED }
+    }
+    const userID = user.id
 
     // ユーザーの台本を取得する
     const { data: script, error } = await supabase
