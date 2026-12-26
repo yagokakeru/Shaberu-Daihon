@@ -1,4 +1,4 @@
-import { useProfileFrom } from '@/lib/validation/hooks'
+import { useProfileForm } from '@/lib/validation/hooks'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { userProfileAtom } from '@/lib/atoms/authUser'
 import { Label } from '@/components/ui/label'
@@ -20,7 +20,7 @@ export const MypageProfile = ({
 }) => {
     const userProfile = useAtomValue(userProfileAtom)
     const setUserProfile = useSetAtom(userProfileAtom)
-    const { form, onSubmit } = useProfileFrom()
+    const { form, onSubmit } = useProfileForm()
 
     const handleSubmit = async (data: profileFormValues) => {
         const result = await onSubmit(data)
@@ -40,7 +40,7 @@ export const MypageProfile = ({
     }
 
     const handleUploadImage = async (file: File) => {
-        const result = await uploadImage(file, userProfile?.user_id || '')
+        const result = await uploadImage(file)
 
         setToastMessage(result)
 
@@ -58,7 +58,7 @@ export const MypageProfile = ({
     }
 
     const handleDeleteImage = async () => {
-        const result = await deleteImage(userProfile?.user_id || '')
+        const result = await deleteImage()
 
         setToastMessage(result)
 

@@ -80,7 +80,7 @@ export function usePasswordResetForm() {
     return { form, onSubmit }
 }
 
-export function useProfileFrom() {
+export function useProfileForm() {
     const userProfile = useAtomValue(userProfileAtom)
 
     const form = useForm<profileFormValues>({
@@ -91,7 +91,7 @@ export function useProfileFrom() {
     })
 
     const onSubmit = async (data: profileFormValues): Promise<Message> => {
-        return await updateProfile(data, userProfile!.user_id)
+        return await updateProfile(data)
     }
 
     return { form, onSubmit }

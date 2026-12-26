@@ -37,6 +37,20 @@ export default function ScriptCard({
         router.refresh()
     }
 
+    const handleFavoriteToggle = async () => {
+        let result: Message
+
+        if (scriptInfo.isFavorite) {
+            result = await deleteFavorite(scriptInfo.id)
+        } else {
+            result = await insertFavorite(scriptInfo.id)
+        }
+
+        setToastMessage(result)
+
+        router.refresh()
+    }
+
     useEffect(() => {
         if (name === scriptInfo.title) return
 
@@ -77,21 +91,7 @@ export default function ScriptCard({
                             className="cursor-pointer block w-pcvw-[20] max-md:w-spvw-[20] h-auto"
                             xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 0 20 19"
-                            onClick={async () => {
-                                if (scriptInfo.isFavorite) {
-                                    await deleteFavorite(
-                                        scriptInfo.id,
-                                        userProfile.user_id
-                                    )
-                                } else {
-                                    await insertFavorite(
-                                        scriptInfo.id,
-                                        userProfile.user_id
-                                    )
-                                }
-
-                                router.refresh()
-                            }}
+                            onClick={handleFavoriteToggle}
                         >
                             <path
                                 className={

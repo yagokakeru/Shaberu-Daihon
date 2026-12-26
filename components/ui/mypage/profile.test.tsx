@@ -24,7 +24,7 @@ vi.mock('@/lib/actions/auth/createAvatarUrl', () => ({
     createAvatarUrl: vi.fn(),
 }))
 
-// useProfileFrom は lib/validation/hooks.ts の一部で、
+// useProfileForm は lib/validation/hooks.ts の一部で、
 // そのファイルは signUp.ts(Stripeクライアントを初期化する
 // checkout.ts を間接的にimportしている)を読み込むため、
 // 実際には使わなくてもここでモックしておく必要がある
@@ -106,8 +106,7 @@ describe('MypageProfile', () => {
         await user.click(screen.getByRole('button', { name: '保存' }))
 
         expect(updateProfile).toHaveBeenCalledWith(
-            expect.objectContaining({ name: '鈴木一郎' }),
-            'user-1'
+            expect.objectContaining({ name: '鈴木一郎' })
         )
         await waitFor(() => {
             expect(setToastMessage).toHaveBeenCalledWith({
@@ -153,7 +152,7 @@ describe('MypageProfile', () => {
         const fileInput = screen.getByLabelText('プロフィール画像を変更')
         await user.upload(fileInput, file)
 
-        expect(uploadImage).toHaveBeenCalledWith(file, 'user-1')
+        expect(uploadImage).toHaveBeenCalledWith(file)
         await waitFor(() => {
             expect(setToastMessage).toHaveBeenCalledWith({
                 messageType: 'success',
@@ -181,7 +180,7 @@ describe('MypageProfile', () => {
             screen.getByRole('button', { name: 'アバター画像を削除' })
         )
 
-        expect(deleteImage).toHaveBeenCalledWith('user-1')
+        expect(deleteImage).toHaveBeenCalledWith()
         await waitFor(() => {
             expect(setToastMessage).toHaveBeenCalledWith({
                 messageType: 'success',
