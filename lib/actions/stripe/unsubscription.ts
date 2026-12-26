@@ -13,8 +13,6 @@ const stripe = stripeClient()
 
 /**
  * サブスク解約処理
- *
- * @param userID
  */
 export const Unsubscription = async (): Promise<Message> => {
     if (await isGuestUser()) {

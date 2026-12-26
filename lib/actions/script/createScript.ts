@@ -2,19 +2,28 @@
 
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
-import type { userProfile } from '@/types/userProfile'
 import { SCRIPT_DEFAULT } from '@/lib/consts/script/script'
+import { MESSAGES } from '@/lib/consts/messages'
 import type { Message } from '@/types/message'
 
-export const createScript = async (
-    userID: userProfile['user_id']
-): Promise<Message> => {
+export const createScript = async (): Promise<Message> => {
     // 新規ファイルをDBに追加
     const supabase = await createClient()
+    const {
+        data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+        return {
+            messageType: 'error',
+            message: MESSAGES.UNAUTHORIZED,
+        }
+    }
+
     const { data: script, error } = await supabase
         .from('script')
         .insert({
-            user_id: userID,
+            user_id: user.id,
             title: SCRIPT_DEFAULT.NAME,
             content: SCRIPT_DEFAULT.CONTENT,
         })

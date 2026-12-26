@@ -1,19 +1,28 @@
 'use server'
 
 import { createClient } from '@/utils/supabase/server'
-import type { userProfile } from '@/types/userProfile'
+import { MESSAGES } from '@/lib/consts/messages'
 import type { Message } from '@/types/message'
 
-export const deleteImage = async (
-    id: userProfile['user_id']
-): Promise<Message> => {
+export const deleteImage = async (): Promise<Message> => {
     const supabase = await createClient()
+
+    const {
+        data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+        return {
+            messageType: 'error',
+            message: MESSAGES.UNAUTHORIZED,
+        }
+    }
 
     // 1. 現在のプロフィール取得（古い画像削除のため）
     const { data: profile } = await supabase
         .from('profile')
         .select('avatar_url')
-        .eq('supabase_uuid', id)
+        .eq('supabase_uuid', user.id)
         .single()
 
     const oldPath = profile?.avatar_url || null
@@ -36,7 +45,7 @@ export const deleteImage = async (
     const { error: updateError } = await supabase
         .from('profile')
         .update({ avatar_url: '' })
-        .eq('supabase_uuid', id)
+        .eq('supabase_uuid', user.id)
 
     if (updateError) {
         return {

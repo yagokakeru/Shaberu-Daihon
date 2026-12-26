@@ -51,7 +51,7 @@ export function Protected({
     if (!userProfile) return <div>Loading...</div>
 
     const handleCreateScript = async () => {
-        const result = await createScript(userProfile.user_id)
+        const result = await createScript()
         setToastMessage(result)
     }
 
