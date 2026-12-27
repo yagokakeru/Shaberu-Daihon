@@ -82,7 +82,7 @@ pnpm i
 Docker Desktop を起動した状態で実行します。初回はイメージのダウンロードに数分かかります。
 
 ```bash
-supabase start
+pnpm pnpm supabase start
 ```
 
 最後に表示される `API URL`・`anon key`・`service_role key` を手順4で使います。初回起動時に `supabase/migrations/` と `supabase/seed.sql` が適用されます。
@@ -105,9 +105,9 @@ APP_ENV=development
 
 GTM_ID=
 
-NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321   # supabase start の API URL
-NEXT_PUBLIC_SUPABASE_ANON_KEY=                    # supabase start の anon key
-SUPABASE_SERVICE_ROLE_KEY=                        # supabase start の service_role key
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321   # pnpm supabase start の API URL
+NEXT_PUBLIC_SUPABASE_ANON_KEY=                    # pnpm supabase start の anon key
+SUPABASE_SERVICE_ROLE_KEY=                        # pnpm supabase start の service_role key
 
 STRIPE_SECRET_KEY=                                # sk_test_...
 STRIPE_WEBHOOK_SECRET=                            # 手順5で表示される whsec_...
@@ -157,25 +157,25 @@ DB の構成（テーブル・RLS ポリシー・関数・ビュー・Storage �
 #### ローカル DB の操作
 
 ```bash
-supabase start       # 起動（初回だけ migrations と seed.sql が適用される）
-supabase stop        # 停止（データは次回起動時まで残る）
-supabase db reset    # 全 migration と seed.sql を最初から適用し直す
+pnpm supabase start       # 起動（初回だけ migrations と seed.sql が適用される）
+pnpm supabase stop        # 停止（データは次回起動時まで残る）
+pnpm supabase db reset    # 全 migration と seed.sql を最初から適用し直す
 ```
 
 #### DB の構成を変更するとき
 
 ```bash
 # 1. migration ファイルを作成
-supabase migration new <変更内容がわかる名前>   # 例: add_plan_sort_order
+pnpm supabase migration new <変更内容がわかる名前>   # 例: add_plan_sort_order
 
 # 2. 作成された supabase/migrations/<日時>_<名前>.sql に SQL を書く
 
 # 3. ローカル DB を作り直して確認
-supabase db reset
+pnpm supabase db reset
 
 # 4. 問題なければリモートの DB に反映
-supabase link --project-ref <反映先のproject-ref>
-supabase db push
+pnpm supabase link --project-ref <反映先のproject-ref>
+pnpm supabase db push
 ```
 
 - migration ファイルは一度 push したら編集せず、修正が必要なときは新しい migration ファイルを追加してください。
@@ -208,7 +208,7 @@ pnpm test:e2e     # E2E テスト（Playwright）
 ```
 
 - **ユニットテスト**：Server Actions などを、Supabase・Stripe をモックしてテストします。外部サービスは不要です。
-- **E2E テスト**：開発サーバーを自動で起動し、`.env.local` の接続先（ローカルの Supabase）に対して実行します。事前に `supabase start` しておいてください。
+- **E2E テスト**：開発サーバーを自動で起動し、`.env.local` の接続先（ローカルの Supabase）に対して実行します。事前に `pnpm supabase start` しておいてください。
 - **決済まわりの手動テスト**：[`docs/stripe_manual_test_checklist.xlsx`](./docs/stripe_manual_test_checklist.xlsx) のチェックリストに沿って確認します。解約の確定（期間終了）は Stripe の Test Clocks、またはダッシュボードの「今すぐキャンセル」で再現します。
 
 > [!NOTE]
@@ -305,8 +305,8 @@ curl -H "Authorization: Bearer <CRON_SECRET の値>" http://localhost:3000/api/c
 #### 1. Supabase（本番用プロジェクト）
 
 ```bash
-supabase link --project-ref <本番のproject-ref>   # 接続先が本番で正しいか必ず確認
-supabase db push                                  # migrations を本番 DB に適用
+pnpm supabase link --project-ref <本番のproject-ref>   # 接続先が本番で正しいか必ず確認
+pnpm supabase db push                                  # migrations を本番 DB に適用
 ```
 
 - `plan` テーブルのデータは、**Stripe 本番モードの価格 ID** で別途登録してください（`seed.sql` は本番には適用されません）。
